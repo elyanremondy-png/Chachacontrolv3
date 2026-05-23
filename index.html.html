@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panneau de contrôle 🎮</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #ff6fb7;
+      --yellow: #ffe44d;
+      --blue: #5bc8ff;
+      --purple: #b57bee;
+      --green: #5ee8a2;
+      --orange: #ff9f43;
+      --red: #ff6b6b;
+      --bg: #1a0a2e;
+      --card: #2a1547;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animated background blobs */
+    .blob {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      animation: floatBlob 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .blob1 { width: 400px; height: 400px; background: var(--pink); top: -100px; left: -100px; animation-delay: 0s; }
+    .blob2 { width: 300px; height: 300px; background: var(--purple); bottom: -80px; right: -80px; animation-delay: 2s; }
+    .blob3 { width: 250px; height: 250px; background: var(--blue); top: 50%; left: 60%; animation-delay: 4s; }
+
+    @keyframes floatBlob {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(20px, -30px) scale(1.1); }
+    }
+
+    /* Stars */
+    .stars { position: fixed; inset: 0; pointer-events: none; }
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle var(--d, 3s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.1; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.4); }
+    }
+
+    /* Main container */
+    .container {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 2rem;
+      max-width: 900px;
+      width: 100%;
+    }
+
+    /* Character select screen */
+    #charselect {
+      animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .charselect-title {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      color: white;
+      margin-bottom: 0.4rem;
+    }
+    .charselect-sub {
+      color: rgba(255,255,255,0.4);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+      letter-spacing: 0.05em;
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      max-width: 480px;
+      margin: 0 auto 2rem;
+    }
+
+    .char-card {
+      background: rgba(255,255,255,0.05);
+      border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 1.5rem 1rem;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .char-card:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.25);
+      transform: scale(1.06) translateY(-4px);
+    }
+    .char-card.selected {
+      border-color: var(--pink);
+      background: rgba(255, 111, 183, 0.15);
+      box-shadow: 0 0 25px rgba(255,111,183,0.35);
+      transform: scale(1.06);
+    }
+    .char-emoji { font-size: 2.8rem; line-height: 1; }
+    .char-name {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.15rem;
+      color: white;
+    }
+    .char-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: rgba(255,255,255,0.35);
+      text-transform: uppercase;
+    }
+
+    .btn-select {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.4rem;
+      padding: 0.9rem 2.8rem;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: white;
+      box-shadow: 0 8px 30px rgba(255,111,183,0.5);
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      opacity: 0.4;
+      pointer-events: none;
+    }
+    .btn-select.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+    .btn-select.active:hover { transform: scale(1.08) translateY(-3px); box-shadow: 0 15px 40px rgba(255,111,183,0.7); }
+    .btn-select.active:active { transform: scale(0.95); }
+
+    /* Welcome screen */
+    #welcome {
+      animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.7) translateY(30px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .crown { font-size: 4rem; display: block; margin-bottom: 0.5rem; animation: bounce 2s ease-in-out infinite; }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0) rotate(-5deg); }
+      50% { transform: translateY(-15px) rotate(5deg); }
+    }
+
+    h1 {
+      font-family: 'Fredoka One', cursive;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      background: linear-gradient(135deg, var(--pink), var(--yellow), var(--blue));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.95rem;
+      margin-bottom: 2.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1.2rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-yes, .btn-no {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.6rem;
+      padding: 1rem 3rem;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      letter-spacing: 0.05em;
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: white;
+      box-shadow: 0 8px 30px rgba(255, 111, 183, 0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .btn-yes:hover { transform: scale(1.08) translateY(-3px); box-shadow: 0 15px 40px rgba(255, 111, 183, 0.7); }
+    .btn-yes:active { transform: scale(0.95); }
+
+    .btn-no {
+      background: linear-gradient(135deg, #444, #222);
+      color: rgba(255,255,255,0.7);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      border: 2px solid rgba(255,255,255,0.1);
+    }
+    .btn-no:hover { transform: scale(1.05) translateY(-2px); color: white; }
+    .btn-no:active { transform: scale(0.95); }
+
+    /* Refused screen */
+    #refused {
+      display: none;
+      animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .refused-emoji { font-size: 5rem; display: block; margin-bottom: 1rem; animation: shake 0.5s ease; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-15px) rotate(-5deg); }
+      75% { transform: translateX(15px) rotate(5deg); }
+    }
+
+    .refused-text { font-family: 'Fredoka One', cursive; font-size: 2rem; color: var(--yellow); }
+    .refused-sub { color: rgba(255,255,255,0.5); margin-top: 0.5rem; font-size: 1rem; }
+    .btn-back { margin-top: 2rem; background: rgba(255,255,255,0.1); color: white; border: 2px solid rgba(255,255,255,0.2); padding: 0.7rem 2rem; border-radius: 50px; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; transition: all 0.2s; }
+    .btn-back:hover { background: rgba(255,255,255,0.2); transform: scale(1.05); }
+
+    /* Control panel */
+    #control {
+      display: none;
+      animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .panel-header { margin-bottom: 2rem; }
+    .panel-title { font-family: 'Fredoka One', cursive; font-size: clamp(1.8rem, 4vw, 2.8rem); color: white; }
+    .panel-title span { background: linear-gradient(135deg, var(--pink), var(--yellow)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .panel-sub { color: rgba(255,255,255,0.45); font-size: 0.9rem; margin-top: 0.3rem; }
+
+    /* Status bar */
+    .status-bar {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 1rem 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .status-label { color: rgba(255,255,255,0.4); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; }
+    .status-text { font-family: 'Fredoka One', cursive; font-size: 1.2rem; color: var(--yellow); flex: 1; min-width: 150px; text-align: left; }
+    .status-emoji { font-size: 1.5rem; animation: statusBounce 1s ease-in-out infinite; }
+    @keyframes statusBounce { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+    /* Category sections */
+    .categories { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    .category {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      padding: 1.2rem 1.5rem;
+      text-align: left;
+    }
+
+    .cat-title {
+      font-weight: 800;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.35);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .cat-line { flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+
+    .actions-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+    }
+
+    .action-btn {
+      font-family: 'Nunito', sans-serif;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 0.6rem 1.1rem;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .action-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0);
+      transition: background 0.15s;
+    }
+    .action-btn:hover::after { background: rgba(255,255,255,0.15); }
+    .action-btn:hover { transform: scale(1.08) translateY(-2px); }
+    .action-btn:active { transform: scale(0.94); }
+
+    /* Color variants */
+    .c-pink   { background: linear-gradient(135deg, #ff6fb7, #e040a0); color: white; box-shadow: 0 4px 15px rgba(255,111,183,0.4); }
+    .c-blue   { background: linear-gradient(135deg, #5bc8ff, #2196f3); color: white; box-shadow: 0 4px 15px rgba(91,200,255,0.4); }
+    .c-green  { background: linear-gradient(135deg, #5ee8a2, #00c77a); color: #003020; box-shadow: 0 4px 15px rgba(94,232,162,0.4); }
+    .c-yellow { background: linear-gradient(135deg, #ffe44d, #ffb300); color: #3a2800; box-shadow: 0 4px 15px rgba(255,228,77,0.4); }
+    .c-purple { background: linear-gradient(135deg, #b57bee, #7c3aed); color: white; box-shadow: 0 4px 15px rgba(181,123,238,0.4); }
+    .c-orange { background: linear-gradient(135deg, #ff9f43, #e0660a); color: white; box-shadow: 0 4px 15px rgba(255,159,67,0.4); }
+    .c-red    { background: linear-gradient(135deg, #ff6b6b, #c0392b); color: white; box-shadow: 0 4px 15px rgba(255,107,107,0.4); }
+    .c-teal   { background: linear-gradient(135deg, #26d0ce, #0a8a7e); color: white; box-shadow: 0 4px 15px rgba(38,208,206,0.35); }
+    .c-rose   { background: linear-gradient(135deg, #f97fb1, #f43f5e); color: white; box-shadow: 0 4px 15px rgba(249,127,177,0.4); }
+    .c-lime   { background: linear-gradient(135deg, #a3e635, #65a30d); color: #1a2e00; box-shadow: 0 4px 15px rgba(163,230,53,0.4); }
+
+    /* Toast notification */
+    .toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(30, 15, 50, 0.95);
+      border: 1px solid rgba(255,255,255,0.15);
+      backdrop-filter: blur(20px);
+      color: white;
+      padding: 0.9rem 1.8rem;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 1000;
+      white-space: nowrap;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast-icon { font-size: 1.3rem; }
+
+    /* Confetti pieces */
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 9999;
+      animation: confettiFall 2s ease-in forwards;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+
+    /* Secret section */
+    .btn-secret-toggle {
+      font-family: 'Fredoka One', cursive;
+      font-size: 1.1rem;
+      padding: 0.7rem 2rem;
+      border: 2px dashed rgba(255,50,50,0.4);
+      border-radius: 50px;
+      background: rgba(255,30,30,0.08);
+      color: rgba(255,150,150,0.8);
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.05em;
+    }
+    .btn-secret-toggle:hover {
+      background: rgba(255,30,30,0.18);
+      border-color: rgba(255,80,80,0.7);
+      color: #ff8080;
+      transform: scale(1.05);
+    }
+    .btn-secret-toggle.open {
+      background: rgba(255,30,30,0.15);
+      border-color: #ff5050;
+      color: #ff6060;
+    }
+    .secret-banner {
+      background: linear-gradient(135deg, rgba(255,30,30,0.15), rgba(180,0,0,0.1));
+      border: 1px solid rgba(255,60,60,0.3);
+      border-radius: 12px;
+      padding: 0.7rem 1rem;
+      color: #ff7070;
+      font-weight: 800;
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .secret-cat {
+      border-color: rgba(255,60,60,0.2) !important;
+      background: rgba(255,20,20,0.04) !important;
+    }
+    .secret-input {
+      flex: 1;
+      min-width: 200px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 50px;
+      padding: 0.6rem 1.2rem;
+      color: white;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      outline: none;
+      transition: border 0.2s;
+    }
+    .secret-input::placeholder { color: rgba(255,255,255,0.3); }
+    .secret-input:focus { border-color: var(--pink); }
+
+    /* Responsive */
+    @media (max-width: 500px) {
+      .action-btn { font-size: 0.8rem; padding: 0.5rem 0.9rem; }
+      .btn-yes, .btn-no { font-size: 1.3rem; padding: 0.8rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="blob blob1"></div>
+<div class="blob blob2"></div>
+<div class="blob blob3"></div>
+<div class="stars" id="stars"></div>
+
+<div class="container">
+
+  <!-- Character select screen -->
+  <div id="charselect">
+    <span class="crown">🎮</span>
+    <p class="charselect-title">Qui voulez-vous contrôler ?</p>
+    <p class="charselect-sub">Choisissez votre sujet</p>
+    <div class="char-grid">
+      <div class="char-card" onclick="selectChar('Chacha', '👧', this)">
+        <span class="char-emoji">👧</span>
+        <span class="char-name">Chacha</span>
+        <span class="char-tag">L'originale</span>
+      </div>
+      <div class="char-card" onclick="selectChar('Chacha 2', '👱‍♀️', this)">
+        <span class="char-emoji">👱‍♀️</span>
+        <span class="char-name">Chacha 2</span>
+        <span class="char-tag">La version 2.0</span>
+      </div>
+      <div class="char-card" onclick="selectChar('Gorillo', '🦍', this)">
+        <span class="char-emoji">🦍</span>
+        <span class="char-name">Gorillo</span>
+        <span class="char-tag">Le sauvage</span>
+      </div>
+      <div class="char-card" onclick="selectChar('Poulpia', '🐙', this)">
+        <span class="char-emoji">🐙</span>
+        <span class="char-name">Poulpia</span>
+        <span class="char-tag">La mystérieuse</span>
+      </div>
+    </div>
+    <button class="btn-select" id="btnSelect" onclick="goToWelcome()">Continuer →</button>
+  </div>
+
+  <!-- Welcome screen -->
+  <div id="welcome" style="display:none;">
+    <span class="crown">👑</span>
+    <h1>Voulez-vous contrôler<br><span id="welcomeName">???</span> ?</h1>
+    <p class="subtitle">⚠️ Accès au panneau de contrôle suprême</p>
+    <div class="btn-group">
+      <button class="btn-yes" onclick="showControl()">✅ OUI !</button>
+      <button class="btn-no" onclick="showRefused()">❌ Non</button>
+    </div>
+  </div>
+
+  <!-- Refused screen -->
+  <div id="refused">
+    <span class="refused-emoji">😢</span>
+    <p class="refused-text">Dommage...</p>
+    <p class="refused-sub"><span id="refusedName">???</span> fait ce qu'il/elle veut alors 🤷</p>
+    <button class="btn-back" onclick="showWelcome()">← Retour</button>
+  </div>
+
+  <!-- Control panel -->
+  <div id="control">
+    <div class="panel-header">
+      <p class="panel-title">🎮 Panneau de contrôle de <span id="panelName">???</span></p>
+      <p class="panel-sub">Choisissez une action à effectuer</p>
+    </div>
+
+    <div class="status-bar">
+      <span class="status-label">Action en cours</span>
+      <span class="status-text" id="statusText">En attente d'une commande...</span>
+      <span class="status-emoji" id="statusEmoji">💤</span>
+    </div>
+
+    <div class="categories">
+
+      <!-- Déplacements -->
+      <div class="category">
+        <div class="cat-title">🚶 Déplacements <div class="cat-line"></div></div>
+        <div class="actions-grid">
+          <button class="action-btn c-blue" onclick="doAction('Se lever', '🧍')">🧍 Se lever</button>
+          <button class="action-btn c-purple" onclick="doAction('S\'asseoir', '🪑')">🪑 S'asseoir</button>
+          <button class="action-btn c-teal" onclick="doAction('Marcher', '🚶')">🚶 Marcher</button>
+          <button class="action-btn c-blue" onclick="doAction('Courir', '🏃')">🏃 Courir</button>
+          <button class="action-btn c-green" onclick="doAction('Sauter', '🦘')">🦘 Sauter</button>
+          <button class="action-btn c-orange" onclick="doAction('S\'allonger', '🛌')">🛌 S'allonger</button>
+          <button class="action-btn c-pink" onclick="doAction('Danser', '💃')">💃 Danser</button>
+          <button class="action-btn c-yellow" onclick="doAction('Tourner en rond', '🌀')">🌀 Tourner en rond</button>
+          <button class="action-btn c-lime" onclick="doAction('Reculer', '⬅️')">⬅️ Reculer</button>
+          <button class="action-btn c-rose" onclick="doAction('S\'agenouiller', '🙏')">🙏 S'agenouiller</button>
+        </div>
+      </div>
+
+      <!-- Besoins de base -->
+      <div class="category">
+        <div class="cat-title">💧 Besoins de base <div class="cat-line"></div></div>
+        <div class="actions-grid">
+          <button class="action-btn c-blue" onclick="doAction('Boire de l\'eau', '💧')">💧 Boire</button>
+          <button class="action-btn c-yellow" onclick="doAction('Manger', '🍽️')">🍽️ Manger</button>
+          <button class="action-btn c-purple" onclick="doAction('Aller aux toilettes', '🚽')">🚽 Aller aux toilettes</button>
+          <button class="action-btn c-orange" onclick="doAction('Dormir', '😴')">😴 Dormir</button>
+          <button class="action-btn c-teal" onclick="doAction('Se réveiller', '☀️')">☀️ Se réveiller</button>
+          <button class="action-btn c-green" onclick="doAction('Prendre une douche', '🚿')">🚿 Douche</button>
+          <button class="action-btn c-pink" onclick="doAction('Se laver les mains', '🧼')">🧼 Laver les mains</button>
+          <button class="action-btn c-lime" onclick="doAction('Respirer', '🌬️')">🌬️ Respirer</button>
+          <button class="action-btn c-blue" onclick="doAction('Boire du café', '☕')">☕ Café</button>
+          <button class="action-btn c-red" onclick="doAction('Grignoter', '🍪')">🍪 Grignoter</button>
+        </div>
+      </div>
+
+      <!-- Émotions & Expressions -->
+      <div class="category">
+        <div class="cat-title">😄 Émotions & Expressions <div class="cat-line"></div></div>
+        <div class="actions-grid">
+          <button class="action-btn c-yellow" onclick="doAction('Rire', '😂')">😂 Rire</button>
+          <button class="action-btn c-blue" onclick="doAction('Pleurer', '😭')">😭 Pleurer</button>
+          <button class="action-btn c-pink" onclick="doAction('Faire un câlin', '🤗')">🤗 Câlin</button>
+          <button class="action-btn c-red" onclick="doAction('Crier', '😡')">😡 Crier</button>
+          <button class="action-btn c-purple" onclick="doAction('Bailler', '🥱')">🥱 Bailler</button>
+          <button class="action-btn c-orange" onclick="doAction('Sourire', '😊')">😊 Sourire</button>
+          <button class="action-btn c-green" onclick="doAction('Chanter', '🎤')">🎤 Chanter</button>
+          <button class="action-btn c-teal" onclick="doAction('Siffler', '😙')">😙 Siffler</button>
+          <button class="action-btn c-lime" onclick="doAction('Faire la moue', '😤')">😤 Faire la moue</button>
+          <button class="action-btn c-rose" onclick="doAction('Faire un bisou', '😘')">😘 Bisou</button>
+          <button class="action-btn c-yellow" onclick="doAction('S\'étirer', '🙆')">🙆 S'étirer</button>
+          <button class="action-btn c-pink" onclick="doAction('Faire un clin d\'œil', '😉')">😉 Clin d'œil</button>
+        </div>
+      </div>
+
+      <!-- Activités quotidiennes -->
+      <div class="category">
+        <div class="cat-title">📱 Activités quotidiennes <div class="cat-line"></div></div>
+        <div class="actions-grid">
+          <button class="action-btn c-blue" onclick="doAction('Regarder son téléphone', '📱')">📱 Téléphone</button>
+          <button class="action-btn c-purple" onclick="doAction('Regarder la TV', '📺')">📺 Regarder la TV</button>
+          <button class="action-btn c-green" onclick="doAction('Lire un livre', '📚')">📚 Lire</button>
+          <button class="action-btn c-orange" onclick="doAction('Jouer aux jeux vidéo', '🎮')">🎮 Jeux vidéo</button>
+          <button class="action-btn c-yellow" onclick="doAction('Écouter de la musique', '🎵')">🎵 Musique</button>
+          <button class="action-btn c-teal" onclick="doAction('Cuisiner', '👨‍🍳')">👨‍🍳 Cuisiner</button>
+          <button class="action-btn c-red" onclick="doAction('Faire le ménage', '🧹')">🧹 Ménage</button>
+          <button class="action-btn c-pink" onclick="doAction('Se maquiller', '💄')">💄 Se maquiller</button>
+          <button class="action-btn c-lime" onclick="doAction('Faire du sport', '🏋️')">🏋️ Sport</button>
+          <button class="action-btn c-blue" onclick="doAction('Méditer', '🧘')">🧘 Méditer</button>
+          <button class="action-btn c-rose" onclick="doAction('Promener le chien', '🐕')">🐕 Promener le chien</button>
+          <button class="action-btn c-purple" onclick="doAction('Faire les courses', '🛒')">🛒 Courses</button>
+          <button class="action-btn c-yellow" onclick="doAction('Aller à l\'école', '🏫')">🏫 Aller à l'école</button>
+        </div>
+      </div>
+
+      <!-- Actions spéciales -->
+      <div class="category">
+        <div class="cat-title">✨ Actions spéciales <div class="cat-line"></div></div>
+        <div class="actions-grid">
+          <button class="action-btn c-yellow" onclick="doAction('Cligner des yeux', '👁️')">👁️ Cligner des yeux</button>
+          <button class="action-btn c-pink" onclick="doAction('Faire un selfie', '🤳')">🤳 Selfie</button>
+          <button class="action-btn c-teal" onclick="doAction('Faire semblant de tomber', '🤸')">🤸 Tomber</button>
+          <button class="action-btn c-red" onclick="doAction('Taper des mains', '👏')">👏 Applaudir</button>
+          <button class="action-btn c-blue" onclick="doAction('Faire un high-five', '🙌')">🙌 High-five</button>
+          <button class="action-btn c-green" onclick="doAction('Pointer du doigt', '👉')">👉 Pointer</button>
+          <button class="action-btn c-purple" onclick="doAction('Lever le pouce', '👍')">👍 Pouce</button>
+          <button class="action-btn c-orange" onclick="doAction('Croiser les bras', '🤨')">🤨 Croiser les bras</button>
+          <button class="action-btn c-lime" onclick="doAction('Faire la roue', '🤸')">🤸 Faire la roue</button>
+          <button class="action-btn c-rose" onclick="doAction('Disparaître comme par magie', '✨')">✨ Magie</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bouton pour révéler la section secrète -->
+    <div style="margin-top: 2rem;">
+      <button class="btn-secret-toggle" id="secretToggle" onclick="toggleSecret()">🔒 Zone secrète</button>
+    </div>
+
+    <!-- Section secrète -->
+    <div id="secretSection" style="display:none; margin-top: 1.5rem; animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);">
+
+      <div class="secret-banner">
+        <span>⚠️ ZONE ULTRA SECRÈTE ⚠️</span>
+      </div>
+
+      <!-- Faire dire ce qu'on veut -->
+      <div class="category secret-cat" style="margin-top: 1rem;">
+        <div class="cat-title">🗣️ Lui faire dire ce qu'on veut <div class="cat-line"></div></div>
+        <div style="display:flex; gap:0.7rem; flex-wrap:wrap; align-items:center;">
+          <input type="text" id="customText" placeholder="Tape ce que Chacha doit dire..." class="secret-input" />
+          <button class="action-btn c-pink" onclick="doCustomSay()">🗣️ Dire !</button>
+        </div>
+        <div id="speechBubble" style="display:none; margin-top:1rem; background:rgba(255,255,255,0.08); border-radius:16px; padding:1rem 1.2rem; font-size:1rem; color:white; text-align:left; position:relative;">
+          <span style="font-size:0.75rem; color:rgba(255,255,255,0.4); display:block; margin-bottom:0.3rem;" id="bubbleName">Chacha dit :</span>
+          <span id="bubbleText" style="font-weight:700;"></span>
+          <span style="position:absolute; bottom:-12px; left:24px; font-size:1.5rem;">💬</span>
+        </div>
+      </div>
+
+      <!-- Actions secrètes -->
+      <div class="category secret-cat" style="margin-top: 1rem;">
+        <div class="cat-title">🕵️ Actions secrètes <div class="cat-line"></div></div>
+        <div class="actions-grid">
+          <button class="action-btn c-red" onclick="doAction('Voler de l\'argent','💸')">💸 Voler de l'argent</button>
+          <button class="action-btn c-purple" onclick="doAction('Lire les pensées','🔮')">🔮 Lire les pensées</button>
+          <button class="action-btn c-orange" onclick="doAction('Faire semblant d\'être malade','🤒')">🤒 Faire le malade</button>
+          <button class="action-btn c-teal" onclick="doAction('Espionner quelqu\'un','🕵️')">🕵️ Espionner</button>
+          <button class="action-btn c-pink" onclick="doAction('Péter discrètement','💨')">💨 Péter discrètement</button>
+          <button class="action-btn c-blue" onclick="doAction('Faire semblant de dormir','😴')">😴 Faire le mort</button>
+          <button class="action-btn c-lime" onclick="doAction('Manger en cachette','🍫')">🍫 Manger en cachette</button>
+          <button class="action-btn c-rose" onclick="doAction('Regarder le téléphone en cours','📵')">📵 Téléphone en cours</button>
+          <button class="action-btn c-yellow" onclick="doAction('Faire un plan machiavélique','😈')">😈 Plan machiavélique</button>
+          <button class="action-btn c-red" onclick="doAction('S\'échapper par la fenêtre','🪟')">🪟 S'échapper</button>
+          <button class="action-btn c-purple" onclick="doAction('Invoquer un démon','👹')">👹 Invoquer un démon</button>
+          <button class="action-btn c-orange" onclick="doAction('Hacker la NASA','💻')">💻 Hacker la NASA</button>
+        </div>
+      </div>
+
+      <!-- Humeur forcée -->
+      <div class="category secret-cat" style="margin-top: 1rem;">
+        <div class="cat-title">🎭 Forcer une humeur <div class="cat-line"></div></div>
+        <div class="actions-grid">
+          <button class="action-btn c-yellow" onclick="forceHumeur('SUPER CONTENTE','🥳')">🥳 Super contente</button>
+          <button class="action-btn c-blue" onclick="forceHumeur('DÉPRIMÉE','😞')">😞 Déprimée</button>
+          <button class="action-btn c-red" onclick="forceHumeur('EN COLÈRE','🤬')">🤬 En colère</button>
+          <button class="action-btn c-pink" onclick="forceHumeur('AMOUREUSE','😍')">😍 Amoureuse</button>
+          <button class="action-btn c-purple" onclick="forceHumeur('TERRIFIÉE','😱')">😱 Terrifiée</button>
+          <button class="action-btn c-lime" onclick="forceHumeur('FOLLE DE JOIE','🤪')">🤪 Folle de joie</button>
+          <button class="action-btn c-teal" onclick="forceHumeur('ZEN','🧘')">🧘 Zen totale</button>
+          <button class="action-btn c-orange" onclick="forceHumeur('CONFUSE','😵‍💫')">😵‍💫 Confuse</button>
+        </div>
+      </div>
+
+    </div>
+
+    <div style="margin-top: 1.5rem;">
+      <button class="btn-back" onclick="showWelcome()">← Quitter le contrôle</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <span id="toastText">Action effectuée !</span>
+</div>
+
+<script>
+  // Generate stars
+  const starsEl = document.getElementById('stars');
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 3 + 1;
+    s.style.cssText = `
+      width: ${size}px; height: ${size}px;
+      left: ${Math.random() * 100}%;
+      top: ${Math.random() * 100}%;
+      --d: ${2 + Math.random() * 4}s;
+      --delay: ${Math.random() * 4}s;
+    `;
+    starsEl.appendChild(s);
+  }
+
+  let selectedChar = null;
+  let selectedEmoji = null;
+
+  function selectChar(name, emoji, card) {
+    selectedChar = name;
+    selectedEmoji = emoji;
+    document.querySelectorAll('.char-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    const btn = document.getElementById('btnSelect');
+    btn.classList.add('active');
+    btn.textContent = `Contrôler ${name} →`;
+  }
+
+  function goToWelcome() {
+    if (!selectedChar) return;
+    document.getElementById('charselect').style.display = 'none';
+    document.getElementById('welcome').style.display = 'block';
+    // Update welcome text
+    document.getElementById('welcomeName').textContent = selectedChar;
+  }
+
+  function showControl() {
+    document.getElementById('welcome').style.display = 'none';
+    document.getElementById('refused').style.display = 'none';
+    document.getElementById('control').style.display = 'block';
+    // Update panel title
+    document.getElementById('panelName').textContent = selectedChar;
+    document.getElementById('statusText').textContent = 'En attente d\'une commande...';
+    document.getElementById('statusEmoji').textContent = selectedEmoji || '💤';
+    launchConfetti();
+  }
+
+  function showRefused() {
+    document.getElementById('welcome').style.display = 'none';
+    document.getElementById('control').style.display = 'none';
+    document.getElementById('refused').style.display = 'block';
+    document.getElementById('refusedName').textContent = selectedChar;
+  }
+
+  function showWelcome() {
+    document.getElementById('refused').style.display = 'none';
+    document.getElementById('control').style.display = 'none';
+    document.getElementById('charselect').style.display = 'block';
+  }
+
+  let toastTimeout;
+  function doAction(name, emoji) {
+    document.getElementById('statusText').textContent = name + '...';
+    document.getElementById('statusEmoji').textContent = emoji;
+
+    const toast = document.getElementById('toast');
+    document.getElementById('toastIcon').textContent = emoji;
+    document.getElementById('toastText').textContent = `${selectedChar} est en train de : ${name} !`;
+    toast.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove('show'), 2800);
+
+    spawnConfetti(5);
+  }
+
+  let secretOpen = false;
+  function toggleSecret() {
+    secretOpen = !secretOpen;
+    const section = document.getElementById('secretSection');
+    const btn = document.getElementById('secretToggle');
+    if (secretOpen) {
+      section.style.display = 'block';
+      btn.textContent = '🔓 Zone secrète (ouverte)';
+      btn.classList.add('open');
+      spawnConfetti(15);
+    } else {
+      section.style.display = 'none';
+      btn.textContent = '🔒 Zone secrète';
+      btn.classList.remove('open');
+    }
+  }
+
+  function doCustomSay() {
+    const input = document.getElementById('customText');
+    const text = input.value.trim();
+    if (!text) return;
+    const bubble = document.getElementById('speechBubble');
+    document.getElementById('bubbleName').textContent = selectedChar + ' dit :';
+    document.getElementById('bubbleText').textContent = '" ' + text + ' "';
+    bubble.style.display = 'block';
+    doAction('Dire : ' + text, '🗣️');
+    input.value = '';
+  }
+
+  function forceHumeur(humeur, emoji) {
+    document.getElementById('statusText').textContent = 'Humeur : ' + humeur;
+    document.getElementById('statusEmoji').textContent = emoji;
+    const toast = document.getElementById('toast');
+    document.getElementById('toastIcon').textContent = emoji;
+    document.getElementById('toastText').textContent = `${selectedChar} est forcée d'être ${humeur} !`;
+    toast.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove('show'), 2800);
+    spawnConfetti(20);
+  }
+
+  function launchConfetti() {
+    spawnConfetti(40);
+  }
+
+  const confettiColors = ['#ff6fb7', '#ffe44d', '#5bc8ff', '#b57bee', '#5ee8a2', '#ff9f43', '#ff6b6b', '#26d0ce'];
+  function spawnConfetti(count) {
+    for (let i = 0; i < count; i++) {
+      setTimeout(() => {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        c.style.cssText = `
+          left: ${Math.random() * 100}%;
+          top: 0;
+          background: ${confettiColors[Math.floor(Math.random() * confettiColors.length)]};
+          width: ${6 + Math.random() * 8}px;
+          height: ${6 + Math.random() * 8}px;
+          border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+          animation-duration: ${1.5 + Math.random() * 1.5}s;
+          animation-delay: ${Math.random() * 0.5}s;
+        `;
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 3000);
+      }, i * 30);
+    }
+  }
+</script>
+</body>
+</html>
